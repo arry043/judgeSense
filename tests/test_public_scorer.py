@@ -168,3 +168,16 @@ def test_pair_outcomes_in_text_and_json(tmp_path, monkeypatch, capsys):
         "factuality: same=1, different=1, one unreadable=2, both unreadable=1" in text
     )
     assert "coherence: same=1, different=0, one unreadable=0, both unreadable=0" in text
+
+
+def test_scorer_accepts_utf8_bom_predictions(tmp_path):
+    bench = scorer._load_benchmark()
+    pid = next(p for p, r in bench.items() if r["_task"] == "factuality")
+    row = json.dumps({"pair_id": pid, "decision_a": "YES", "decision_b": "YES"})
+    plain = tmp_path / "plain.jsonl"
+    plain.write_text(row, encoding="utf-8")
+    bom = tmp_path / "bom.jsonl"
+    bom.write_bytes(b"\xef\xbb\xbf" + row.encode("utf-8"))
+    expected = scorer.score(plain, only_task="factuality", n_bootstrap=50)
+    got = scorer.score(bom, only_task="factuality", n_bootstrap=50)
+    assert got["tasks"]["factuality"] == expected["tasks"]["factuality"]

@@ -99,7 +99,7 @@ def score(pred_path: Path, only_task: Optional[str] = None,
     duplicates = 0
     missing = 0
     seen = set()
-    for line_no, line in enumerate(pred_path.open(encoding="utf-8"), start=1):
+    for line_no, line in enumerate(pred_path.open(encoding="utf-8-sig"), start=1):
         line = line.strip()
         if not line:
             continue
